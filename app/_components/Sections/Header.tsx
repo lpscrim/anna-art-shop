@@ -14,6 +14,7 @@ export function Header() {
   const router = useRouter();
 
   const isWorkPage = pathname === "/work";
+  const isAboutPage = pathname === "/about";
   const isAdminPage = pathname.startsWith("/admin");
   const { count, toggleCart } = useCart();
 
@@ -44,7 +45,7 @@ export function Header() {
     }
   };
 
-  const isLight = !isWorkPage && !isAdminPage && onHero;
+  const isLight = !isWorkPage && !isAdminPage && !isAboutPage && onHero;
 
   return (
     <header className={`fixed text-2xl top-0 left-0 right-0 z-900 px-6 `}>
