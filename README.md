@@ -2,7 +2,7 @@
 
 Online shop for an artist, with a gallery, cart, Stripe checkout and an admin dashboard for products, stock and orders.
 
-**Live:** [annamaiaart.com](https://annamaiaart.com) · **Built:** April 2026 · Freelance client project
+**Live:** [annamaiaart.com](https://annamaiaart.com) · **Built:** June 2026 · Freelance client project
 
 **Case study:** [lewisscrimgeour.com/projects/anna-maia-art](https://lewisscrimgeour.com/projects/anna-maia-art)
 
@@ -19,7 +19,7 @@ Online shop for an artist, with a gallery, cart, Stripe checkout and an admin da
 Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Framer Motion, Supabase (PostgreSQL, Storage, Auth), Stripe (Elements, Connect), Resend, Vercel.
 
 ## My role
-I designed and built the whole site and admin area. It shares its architecture with my [John Sloan Pottery](https://github.com/lpscrim/john-sloan-pottery) build, which I adapted for a second artist.
+I designed and built the whole site and admin area.
 
 ## Running locally
 ```bash
