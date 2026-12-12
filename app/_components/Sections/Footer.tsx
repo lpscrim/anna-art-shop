@@ -4,7 +4,7 @@ export function Footer() {
       <p className="text-muted-foreground">© {new Date().getFullYear()} ANNAMAIAART. ALL RIGHTS RESERVED.</p>
       <p className="text-muted-foreground text-sm">
         Site by{' '}
-        <a href="https://lpscrim.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground transition-colors">
+        <a href="https://lewisscrimgeour.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground transition-colors">
           Lewis Scrimgeour
         </a>
       </p>

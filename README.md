@@ -4,6 +4,8 @@ Online shop for an artist, with a gallery, cart, Stripe checkout and an admin da
 
 **Live:** [annamaiaart.com](https://annamaiaart.com) · **Built:** April 2026 · Freelance client project
 
+**Case study:** [lewisscrimgeour.com/projects/anna-maia-art](https://lewisscrimgeour.com/projects/anna-maia-art)
+
 ## Features
 - Gallery with categories, filters and a swipeable photo modal (lazy loading, blur placeholders)
 - Slide-out cart (localStorage) that caps quantities at available stock
