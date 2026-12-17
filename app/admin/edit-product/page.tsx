@@ -1,3 +1,4 @@
+import { getAdminUser } from '@/app/_lib/adminAuth';
 import { createServerSupabase } from '@/app/_lib/supabase';
 import EditProductClient from './EditProductClient';
 import type { AdminProduct } from './types';
@@ -57,6 +58,9 @@ async function getAdminProducts(): Promise<AdminProduct[]> {
 }
 
 export default async function EditProductPage() {
+  // The layout's login gate only runs in the browser, so check here before loading data.
+  if (!(await getAdminUser())) return null;
+
   const products = await getAdminProducts();
   return <EditProductClient products={products} />;
 }

@@ -213,6 +213,7 @@ Set all of the following in Vercel → Project → Settings → Environment Vari
 | `STRIPE_CONNECT_WEBHOOK_SECRET` | From Connect webhook in Stripe |
 | `STRIPE_CONNECT_CLIENT_ACCOUNT_ID` | `acct_...` from Stripe Connect |
 | `RESEND_API_KEY` | From Resend dashboard |
+| `CRON_SECRET` | Long random string; protects the stock-release cron |
 | `RESEND_FROM_EMAIL` | e.g. `orders@yourdomain.com` |
 | `NOTIFY_EMAIL` | e.g. `anna@example.com` |
 | `ADMIN_EMAIL_ALLOWLIST` | e.g. `anna@example.com,lewis@example.com` |
@@ -415,6 +416,7 @@ Set all of the following in Vercel → Project → Settings → Environment Vari
 | `STRIPE_WEBHOOK_SECRET` | `whsec_...` from Stripe Webhooks dashboard |
 | `STRIPE_CONNECT_CLIENT_ACCOUNT_ID` | `acct_...` from Stripe Connect |
 | `RESEND_API_KEY` | From Resend dashboard |
+| `CRON_SECRET` | Long random string; protects the stock-release cron |
 | `RESEND_FROM_EMAIL` | e.g. `orders@yourdomain.com` |
 | `NOTIFY_EMAIL` | e.g. `anna@example.com` |
 | `ADMIN_EMAIL_ALLOWLIST` | e.g. `anna@example.com` |
@@ -496,4 +498,5 @@ Set all of the following in Vercel → Project → Settings → Environment Vari
 - **Session metadata limit** — Stripe caps metadata values at 500 characters. The `reserved_items` JSON includes image URLs which can be long. Monitor if issues arise with large carts.
 - **Fee calculation** — platform fee is currently 1% of the order total. See `app/api/payment-intent/route.ts`.
 - **Categories visibility** — can be toggled on/off in `/admin/settings` without code changes.
-- **Supabase RLS** — not enabled; the service-role key is used exclusively server-side. Do not expose `SUPABASE_SERVICE_ROLE_KEY` to the browser.
+- **Supabase access** — run `docs/migrations/lock-down-public-access.sql` on every new project. It enables RLS and blocks the public key from the tables and stock functions; the server uses the service-role key, which bypasses RLS. Do not expose `SUPABASE_SERVICE_ROLE_KEY` to the browser.
+- **Stock reservations** — an unpaid checkout holds stock for 30 minutes (`app/_lib/reservations.ts`). Vercel Cron calls `/api/cron/release-stock` every 10 minutes to release expired ones. Needs `CRON_SECRET` and a Vercel Pro plan (Hobby only allows daily crons).

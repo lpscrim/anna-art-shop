@@ -77,21 +77,9 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  if (event.type === 'payment_intent.payment_failed' || (event.type as string) === 'payment_intent.expired') {
-    const pi = event.data.object as Stripe.PaymentIntent;
-    const raw = readChunkedMetadataValue(pi.metadata, 'reserved_items');
-    if (raw) {
-      try {
-        const reserved = JSON.parse(raw) as { stripe_price_id: string; qty: number }[];
-        const supabase = createServerSupabase();
-        await supabase.rpc('restore_stock', { items: reserved });
-        revalidatePath('/work');
-        revalidatePath('/');
-      } catch (err) {
-        console.error(`Failed to restore stock on ${event.type}:`, err);
-      }
-    }
-  }
+  // payment_intent.payment_failed is deliberately ignored: the customer can retry on
+  // the same PaymentIntent, so its stock must stay reserved until it is cancelled
+  // (by the customer leaving, or by /api/cron/release-stock when it expires).
 
   return NextResponse.json({ received: true });
 }

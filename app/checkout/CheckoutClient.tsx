@@ -96,7 +96,11 @@ function CheckoutForm({
 
     // confirmPayment redirects on success — if we reach here, it failed
     if (error) {
-      setErrorMsg(error.message ?? 'Payment failed. Please try again.');
+      setErrorMsg(
+        error.payment_intent?.status === 'canceled'
+          ? 'Your reservation has expired and you have not been charged. Please go back and check out again.'
+          : error.message ?? 'Payment failed. Please try again.'
+      );
     }
     setSubmitting(false);
   }
