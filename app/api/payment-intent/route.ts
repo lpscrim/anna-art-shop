@@ -37,6 +37,14 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // Combine repeated items: reserve_stock checks each line separately, so the same
+    // item listed twice could otherwise take its stock below zero.
+    const quantities = new Map<string, number>();
+    for (const { priceId, quantity } of lineItems) {
+      quantities.set(priceId, (quantities.get(priceId) ?? 0) + quantity);
+    }
+    lineItems = Array.from(quantities, ([priceId, quantity]) => ({ priceId, quantity }));
+
     // ── Reserve stock atomically ────────────────────────────────────
     const supabase = createServerSupabase();
     reservations = lineItems.map((i) => ({

@@ -76,40 +76,60 @@ CREATE TABLE order_tracking (
   created_at timestamptz DEFAULT now()
 );
 
--- Stock reservation RPC
-CREATE OR REPLACE FUNCTION reserve_stock(items jsonb)
-RETURNS jsonb AS $$
+-- Stock reservation RPC (all-or-nothing). Each item must appear once in `items`.
+CREATE OR REPLACE FUNCTION public.reserve_stock(items jsonb)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $$
 DECLARE
-  item jsonb;
-  result jsonb := '[]';
-  current_stock integer;
-  reserved boolean;
+  item       jsonb;
+  result     jsonb := '[]';
+  qty_needed integer;
+  cur_stock  integer;
+  available  boolean;
+  all_ok     boolean := true;
 BEGIN
+  -- Lock all target rows in consistent order (prevents deadlocks)
+  PERFORM 1
+  FROM public.products
+  WHERE stripe_price_id = ANY(
+    ARRAY(SELECT value->>'stripe_price_id' FROM jsonb_array_elements(items))
+  )
+  ORDER BY stripe_price_id
+  FOR UPDATE;
+
+  -- Pass 1: check all items
   FOR item IN SELECT * FROM jsonb_array_elements(items)
   LOOP
-    SELECT stock_level INTO current_stock
-    FROM products
-    WHERE stripe_price_id = item->>'stripe_price_id'
-    FOR UPDATE;
-
-    IF current_stock >= (item->>'qty')::integer THEN
-      UPDATE products
-      SET stock_level = stock_level - (item->>'qty')::integer
-      WHERE stripe_price_id = item->>'stripe_price_id';
-      reserved := true;
-    ELSE
-      reserved := false;
-    END IF;
-
+    qty_needed := (item->>'qty')::integer;
+    SELECT stock_level INTO cur_stock
+    FROM public.products
+    WHERE stripe_price_id = item->>'stripe_price_id';
+    available := cur_stock IS NOT NULL AND cur_stock >= qty_needed;
+    IF NOT available THEN all_ok := false; END IF;
     result := result || jsonb_build_object(
       'stripe_price_id', item->>'stripe_price_id',
-      'title', (SELECT name FROM products WHERE stripe_price_id = item->>'stripe_price_id'),
-      'reserved', reserved
+      'title', (SELECT name FROM public.products WHERE stripe_price_id = item->>'stripe_price_id'),
+      'reserved', available
     );
   END LOOP;
+
+  -- Pass 2: only decrement if everything is available (all-or-nothing)
+  IF all_ok THEN
+    FOR item IN SELECT * FROM jsonb_array_elements(items)
+    LOOP
+      UPDATE public.products
+      SET stock_level = stock_level - (item->>'qty')::integer
+      WHERE stripe_price_id = item->>'stripe_price_id';
+    END LOOP;
+  END IF;
+
   RETURN result;
 END;
-$$ LANGUAGE plpgsql;
+$$;
+REVOKE EXECUTE ON FUNCTION public.reserve_stock(jsonb) FROM PUBLIC, anon, authenticated;
 
 -- Stock restore RPC
 CREATE OR REPLACE FUNCTION restore_stock(items jsonb)
@@ -304,40 +324,60 @@ CREATE TABLE settings (
   value text
 );
 
--- Stock reservation RPC
-CREATE OR REPLACE FUNCTION reserve_stock(items jsonb)
-RETURNS jsonb AS $$
+-- Stock reservation RPC (all-or-nothing). Each item must appear once in `items`.
+CREATE OR REPLACE FUNCTION public.reserve_stock(items jsonb)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $$
 DECLARE
-  item jsonb;
-  result jsonb := '[]';
-  current_stock integer;
-  reserved boolean;
+  item       jsonb;
+  result     jsonb := '[]';
+  qty_needed integer;
+  cur_stock  integer;
+  available  boolean;
+  all_ok     boolean := true;
 BEGIN
+  -- Lock all target rows in consistent order (prevents deadlocks)
+  PERFORM 1
+  FROM public.products
+  WHERE stripe_price_id = ANY(
+    ARRAY(SELECT value->>'stripe_price_id' FROM jsonb_array_elements(items))
+  )
+  ORDER BY stripe_price_id
+  FOR UPDATE;
+
+  -- Pass 1: check all items
   FOR item IN SELECT * FROM jsonb_array_elements(items)
   LOOP
-    SELECT stock_level INTO current_stock
-    FROM products
-    WHERE stripe_price_id = item->>'stripe_price_id'
-    FOR UPDATE;
-
-    IF current_stock >= (item->>'qty')::integer THEN
-      UPDATE products
-      SET stock_level = stock_level - (item->>'qty')::integer
-      WHERE stripe_price_id = item->>'stripe_price_id';
-      reserved := true;
-    ELSE
-      reserved := false;
-    END IF;
-
+    qty_needed := (item->>'qty')::integer;
+    SELECT stock_level INTO cur_stock
+    FROM public.products
+    WHERE stripe_price_id = item->>'stripe_price_id';
+    available := cur_stock IS NOT NULL AND cur_stock >= qty_needed;
+    IF NOT available THEN all_ok := false; END IF;
     result := result || jsonb_build_object(
       'stripe_price_id', item->>'stripe_price_id',
-      'title', (SELECT name FROM products WHERE stripe_price_id = item->>'stripe_price_id'),
-      'reserved', reserved
+      'title', (SELECT name FROM public.products WHERE stripe_price_id = item->>'stripe_price_id'),
+      'reserved', available
     );
   END LOOP;
+
+  -- Pass 2: only decrement if everything is available (all-or-nothing)
+  IF all_ok THEN
+    FOR item IN SELECT * FROM jsonb_array_elements(items)
+    LOOP
+      UPDATE public.products
+      SET stock_level = stock_level - (item->>'qty')::integer
+      WHERE stripe_price_id = item->>'stripe_price_id';
+    END LOOP;
+  END IF;
+
   RETURN result;
 END;
-$$ LANGUAGE plpgsql;
+$$;
+REVOKE EXECUTE ON FUNCTION public.reserve_stock(jsonb) FROM PUBLIC, anon, authenticated;
 
 -- Stock restore RPC
 CREATE OR REPLACE FUNCTION restore_stock(items jsonb)
