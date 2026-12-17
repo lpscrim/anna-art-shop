@@ -33,7 +33,23 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
     redirect("/work");
   }
 
-  if (pi.status !== "succeeded") redirect("/work");
+  if (pi.status === "canceled") redirect("/purchase/cancelled");
+
+  if (pi.status === "processing") {
+    return (
+      <section className="min-h-[75svh] px-6 py-24 xl:py-32 max-w-2xl mx-auto">
+        <ClearCart />
+        <h1 className="text-3xl md:text-5xl tracking-tight mb-4">PAYMENT PROCESSING</h1>
+        <p className="text-muted-foreground">
+          Your payment is still being processed, so there is no need to pay again.
+          We will email your order confirmation as soon as it goes through.
+        </p>
+      </section>
+    );
+  }
+
+  // Back from a payment page without paying: the items are still reserved, so let them retry
+  if (pi.status !== "succeeded") redirect("/checkout?payment=failed");
 
   type ReservedItem = {
     title: string;

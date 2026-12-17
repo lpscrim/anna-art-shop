@@ -37,6 +37,8 @@ interface CartContextValue {
 
 // ─── Storage key ─────────────────────────────────────────────────
 const STORAGE_KEY = 'art-shop-cart';
+/** Set in sessionStorage while this tab has a checkout open (and so stock reserved) */
+export const CHECKOUT_STORAGE_KEY = 'checkout_pi';
 
 function readCart(): CartItem[] {
   if (typeof window === 'undefined') return [];
@@ -170,6 +172,8 @@ export function CartProvider({ children, shippingRate = 0, printShippingRate = 0
           signal: controller.signal,
         });
         if (!res.ok) return;
+        // During checkout the customer's own reservation makes their items look sold out
+        if (sessionStorage.getItem(CHECKOUT_STORAGE_KEY)) return;
         const { stock } = (await res.json()) as { stock: Record<string, number> };
 
         let changed = false;
