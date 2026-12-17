@@ -62,6 +62,8 @@ export async function POST(req: NextRequest) {
       paymentIntentId,
       {
         amount: newTotal,
+        // Keep the platform fee at 1% of the new total (see payment-intent/route.ts)
+        ...(clientAccountId ? { application_fee_amount: Math.round(newTotal * 0.01) } : {}),
         metadata: { shipping_amount: String(newShippingRate) },
       },
       stripeOpts,
