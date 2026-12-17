@@ -133,7 +133,7 @@ Bucket: `about-images`
 ### RPC Functions (Postgres stored procedures)
 
 #### `reserve_stock(items)`
-Atomically decrements `stock_level` for each item. Returns an array of `{ stripe_price_id, title, reserved }` where `reserved: false` means out of stock.
+All-or-nothing: decrements `stock_level` for every item, or for none if any is out of stock. Each item must appear once; the payment route combines repeats. Returns an array of `{ stripe_price_id, title, reserved }` where `reserved: false` means out of stock.
 
 #### `restore_stock(items)`
 Increments `stock_level` back. Called on PI cancellation.
@@ -204,7 +204,7 @@ If `STRIPE_CONNECT_CLIENT_ACCOUNT_ID` is not set, no fee splitting occurs.
 **File:** `app/api/payment-intent/route.ts`
 
 1. Validates cart items
-2. Calls `reserve_stock` RPC — returns HTTP 409 if any item is out of stock, rolling back all reservations
+2. Calls `reserve_stock` RPC — returns HTTP 409 if any item is out of stock, without reserving anything
 3. Fetches Stripe price/product metadata
 4. Fetches product `type` from Supabase
 5. Calculates shipping at UK rate (country not yet known)
@@ -414,12 +414,12 @@ Bucket: `product-images`
 These must exist in your Supabase project:
 
 #### `reserve_stock(items)`
-Atomically decrements `stock_level` for each item. Returns an array of `{ stripe_price_id, title, reserved }` where `reserved: false` means out of stock.
+All-or-nothing: decrements `stock_level` for every item, or for none if any is out of stock. Each item must appear once; the payment route combines repeats. Returns an array of `{ stripe_price_id, title, reserved }` where `reserved: false` means out of stock.
 
 #### `restore_stock(items)`
 Increments `stock_level` back. Called on:
 - Session expiry (webhook)
-- Partial cart failure (if some items fail reservation, successful ones are rolled back)
+- Checkout failing after stock was reserved (e.g. a Stripe error)
 
 ---
 
@@ -468,7 +468,7 @@ Accepts either `{ items: [{ priceId, quantity }] }` or legacy `{ priceId }`.
 
 ### Step 2 — Reserve stock
 Calls `reserve_stock` RPC. If any items are out of stock:
-- Rolls back successful reservations via `restore_stock`
+- Nothing is reserved, so there is nothing to roll back
 - Returns HTTP 409 with `outOfStock` array
 
 ### Step 3 — Fetch metadata
