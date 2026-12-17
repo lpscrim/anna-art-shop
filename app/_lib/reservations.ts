@@ -7,6 +7,9 @@ import { readChunkedMetadataValue } from './stripeMetadataChunks';
 /** How long an unpaid checkout may hold stock. */
 export const RESERVATION_MINUTES = 30;
 
+/** Extra time for customers part-way through a bank check or on a payment page such as Klarna. */
+const AUTHENTICATING_EXTRA_MINUTES = 30;
+
 const CANCELLABLE = ['requires_payment_method', 'requires_confirmation', 'requires_action'];
 
 export function connectOptions(): Stripe.RequestOptions | undefined {
@@ -68,7 +71,9 @@ export async function releaseExpiredReservations(now = Date.now()) {
   );
   for await (const pi of recent) {
     const expiresAt = Number(pi.metadata?.reservation_expires_at);
-    if (!expiresAt || expiresAt > nowSeconds) continue;
+    if (!expiresAt) continue;
+    const extraSeconds = pi.status === 'requires_action' ? AUTHENTICATING_EXTRA_MINUTES * 60 : 0;
+    if (expiresAt + extraSeconds > nowSeconds) continue;
     try {
       if (await releaseReservation(pi)) released++;
     } catch (err) {
