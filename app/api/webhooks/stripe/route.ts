@@ -6,6 +6,9 @@ import type Stripe from 'stripe';
 import { Resend } from 'resend';
 import { readChunkedMetadataValue } from '@/app/_lib/stripeMetadataChunks';
 
+/** Where customers' replies to order emails go (the sending address has no inbox). */
+const CUSTOMER_REPLY_TO = 'studioannamaia@gmail.com';
+
 function escapeHtml(s: string | null | undefined): string {
   if (!s) return '';
   return s
@@ -54,7 +57,12 @@ export async function POST(req: NextRequest) {
     });
     revalidatePath('/work');
     revalidatePath('/');
-    await notifyClientFromCharge(charge, stripe);
+    const emailsSent = await notifyClientFromCharge(charge, stripe);
+    if (!emailsSent) {
+      // Makes the failure visible in Stripe, which then retries the event.
+      // Emails that did send are not repeated (see the idempotency keys below).
+      return NextResponse.json({ error: 'Order email failed' }, { status: 500 });
+    }
   }
 
   if (event.type === 'payment_intent.canceled') {
@@ -84,10 +92,14 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ received: true });
 }
 
-async function notifyClientFromCharge(charge: Stripe.Charge, stripe: ReturnType<typeof import('@/app/_lib/stripe').getStripe>) {
+/** Sends the order emails. Returns false if any of them could not be sent. */
+async function notifyClientFromCharge(charge: Stripe.Charge, stripe: ReturnType<typeof import('@/app/_lib/stripe').getStripe>): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   const notifyEmail = process.env.NOTIFY_EMAIL;
-  if (!apiKey || !notifyEmail) return;
+  if (!apiKey || !notifyEmail) {
+    console.error('[ORDER EMAILS FAILED] RESEND_API_KEY or NOTIFY_EMAIL is not set');
+    return false;
+  }
 
   const resend = new Resend(apiKey);
   const recipients = notifyEmail.split(',').map((e) => e.trim()).filter(Boolean);
@@ -245,29 +257,41 @@ async function notifyClientFromCharge(charge: Stripe.Charge, stripe: ReturnType<
 
   const fromAddress = process.env.RESEND_FROM_EMAIL ?? 'onboarding@resend.dev';
 
-  try {
-    const result = await resend.emails.send({
-      from: fromAddress,
-      to: recipients,
-      subject: `New Order — ${billingName ?? billingEmail ?? charge.id}`,
-      html: ownerHtml,
-    });
-    console.log('[NOTIFY EMAIL RESULT]', JSON.stringify(result));
-  } catch (err) {
-    console.error('[NOTIFY EMAIL FAILED]', err);
-  }
-
-  if (billingEmail) {
+  // Resend reports most failures in result.error rather than throwing.
+  async function send(label: string, key: string, email: Parameters<typeof resend.emails.send>[0]) {
     try {
-      const result = await resend.emails.send({
-        from: fromAddress,
-        to: [billingEmail],
-        subject: `Order confirmed`,
-        html: customerHtml,
-      });
-      console.log('[CUSTOMER EMAIL RESULT]', JSON.stringify(result));
+      const { data, error } = await resend.emails.send(email, { idempotencyKey: `${key}/${charge.id}` });
+      // Already sent on an earlier attempt, with slightly different content (e.g. the Stripe fee is now known)
+      if (error?.name === 'invalid_idempotent_request') return true;
+      if (error) {
+        console.error(`[${label} EMAIL FAILED]`, charge.id, error.name, error.message);
+        return false;
+      }
+      console.log(`[${label} EMAIL SENT]`, charge.id, data?.id);
+      return true;
     } catch (err) {
-      console.error('[CUSTOMER EMAIL FAILED]', err);
+      console.error(`[${label} EMAIL FAILED]`, charge.id, err);
+      return false;
     }
   }
+
+  const ownerSent = await send('NOTIFY', 'order-owner', {
+    from: fromAddress,
+    to: recipients,
+    replyTo: billingEmail ?? undefined,
+    subject: `New Order — ${billingName ?? billingEmail ?? charge.id}`,
+    html: ownerHtml,
+  });
+
+  const customerSent = billingEmail
+    ? await send('CUSTOMER', 'order-customer', {
+        from: fromAddress,
+        to: [billingEmail],
+        replyTo: CUSTOMER_REPLY_TO,
+        subject: 'Order confirmed',
+        html: customerHtml,
+      })
+    : true;
+
+  return ownerSent && customerSent;
 }
