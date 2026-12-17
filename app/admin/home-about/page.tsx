@@ -1,7 +1,11 @@
+import { getAdminUser } from '@/app/_lib/adminAuth';
 import { getHomeAboutContent } from '@/app/_lib/homeAboutContent';
 import HomeAboutClient from './HomeAboutClient';
 
 export default async function HomeAboutPage() {
+  // The layout's login gate only runs in the browser, so check here before loading data.
+  if (!(await getAdminUser())) return null;
+
   const content = await getHomeAboutContent();
 
   return (

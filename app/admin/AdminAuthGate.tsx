@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createBrowserSupabase } from "@/app/_lib/supabaseBrowser";
 import type { Session } from "@supabase/supabase-js";
 
@@ -116,6 +117,7 @@ function ChangePasswordForm({ supabase }: { supabase: ReturnType<typeof createBr
 }
 
 export default function AdminAuthGate({ children }: AdminAuthGateProps) {
+  const router = useRouter();
   const supabase = useMemo(() => createBrowserSupabase(), []);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
@@ -152,6 +154,9 @@ export default function AdminAuthGate({ children }: AdminAuthGateProps) {
         setError(result.error);
         await supabase.auth.signOut();
         setSession(null);
+      } else {
+        // Admin pages render nothing without a valid cookie, so reload their data now it is set
+        router.refresh();
       }
       setLoading(false);
       initialized = true;
@@ -168,6 +173,8 @@ export default function AdminAuthGate({ children }: AdminAuthGateProps) {
           setError(result.error);
           await supabase.auth.signOut();
           setSession(null);
+        } else {
+          router.refresh();
         }
         setLoading(false);
       },
@@ -177,7 +184,7 @@ export default function AdminAuthGate({ children }: AdminAuthGateProps) {
       active = false;
       listener.subscription.unsubscribe();
     };
-  }, [supabase]);
+  }, [supabase, router]);
 
   async function handleSignIn(e: React.FormEvent) {
     e.preventDefault();

@@ -1,3 +1,4 @@
+import { getAdminUser } from '@/app/_lib/adminAuth';
 import { createServerSupabase } from '@/app/_lib/supabase';
 import FeaturedClient from './FeaturedClient';
 
@@ -19,6 +20,9 @@ async function getFeaturedProducts() {
 }
 
 export default async function FeaturedPage() {
+  // The layout's login gate only runs in the browser, so check here before loading data.
+  if (!(await getAdminUser())) return null;
+
   const products = await getFeaturedProducts();
   return <FeaturedClient products={products} />;
 }

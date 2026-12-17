@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic';
 
+import { getAdminUser } from '@/app/_lib/adminAuth';
 import { getStripe } from '@/app/_lib/stripe';
 import { createServerSupabase } from '@/app/_lib/supabase';
 import Image from 'next/image';
@@ -164,6 +165,9 @@ function formatDateTime(unix: number) {
 }
 
 export default async function OrdersPage() {
+  // The layout's login gate only runs in the browser, so check here before loading data.
+  if (!(await getAdminUser())) return null;
+
   const orders = await getOrders();
 
   const currency = orders[0]?.currency ?? 'gbp';

@@ -1,7 +1,11 @@
+import { getAdminUser } from '@/app/_lib/adminAuth';
 import { getAboutContent } from '@/app/_lib/aboutContent';
 import AboutClient from './AboutClient';
 
 export default async function AdminAboutPage() {
+  // The layout's login gate only runs in the browser, so check here before loading data.
+  if (!(await getAdminUser())) return null;
+
   const about = await getAboutContent();
 
   return (

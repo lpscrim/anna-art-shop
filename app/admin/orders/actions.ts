@@ -1,8 +1,10 @@
 'use server';
 import { revalidatePath } from 'next/cache';
 import { createServerSupabase } from '@/app/_lib/supabase';
+import { requireAdminUser } from '@/app/_lib/adminAuth';
 
 export async function setDispatched(paymentIntentId: string, dispatched: boolean) {
+  await requireAdminUser();
   const supabase = createServerSupabase();
   const { error } = await supabase.from('order_tracking').upsert(
     {

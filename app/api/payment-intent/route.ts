@@ -3,6 +3,7 @@ import { getStripe } from '@/app/_lib/stripe';
 import { createServerSupabase } from '@/app/_lib/supabase';
 import { getShippingRates, resolveShippingRate } from '@/app/_lib/shippingSettings';
 import { chunkMetadataValue } from '@/app/_lib/stripeMetadataChunks';
+import { RESERVATION_MINUTES } from '@/app/_lib/reservations';
 import type Stripe from 'stripe';
 
 interface CartLineItem {
@@ -123,6 +124,7 @@ export async function POST(req: NextRequest) {
           ...chunkMetadataValue('reserved_items', JSON.stringify(enrichedReservations)),
           shipping_amount: String(shippingRatePence),
           cancel_token: cancelToken,
+          reservation_expires_at: String(Math.floor(Date.now() / 1000) + RESERVATION_MINUTES * 60),
           ...(collect ? { collection: 'true' } : {}),
         },
       },

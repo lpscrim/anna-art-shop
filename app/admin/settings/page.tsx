@@ -1,3 +1,4 @@
+import { getAdminUser } from '@/app/_lib/adminAuth';
 import { getCategoriesVisible, getCollectionEnabled, getShippingRates, getShippingRegion, getYearFilterEnabled } from '@/app/_lib/shippingSettings';
 import { ShippingForm } from './ShippingForm';
 import { ShippingRegionToggle } from './ShippingRegionToggle';
@@ -6,6 +7,9 @@ import { YearFilterToggle } from './YearFilterToggle';
 import { CollectionToggle } from './CollectionToggle';
 
 export default async function SettingsPage() {
+  // The layout's login gate only runs in the browser, so check here before loading data.
+  if (!(await getAdminUser())) return null;
+
   const [rates, shippingRegion, categoriesVisible, yearFilterEnabled, collectionEnabled] = await Promise.all([
     getShippingRates(),
     getShippingRegion(),
