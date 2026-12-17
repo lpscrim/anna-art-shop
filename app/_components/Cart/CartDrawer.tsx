@@ -3,9 +3,16 @@
 import { CHECKOUT_STORAGE_KEY, useCart } from './CartContext';
 import { ImageWithFallback } from '../UI/Layout/ImageWithFallback';
 import { useState } from 'react';
+import type { ShippingRegion } from '@/app/_lib/shippingSettings';
 import { useRouter } from 'next/navigation';
 
-export function CartDrawer({ collectionEnabled = false }: { collectionEnabled?: boolean }) {
+const SHIPPING_NOTES: Record<ShippingRegion, string> = {
+  gb: 'UK delivery only',
+  eu: 'Shipping to Europe may be more at checkout',
+  international: 'EU & international shipping may be more at checkout',
+};
+
+export function CartDrawer({ collectionEnabled = false, shippingRegion = 'gb' }: { collectionEnabled?: boolean; shippingRegion?: ShippingRegion }) {
   const { items, count, isOpen, closeCart, removeItem, updateQuantity, clearCart, shippingRate, printShippingRate } = useCart();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -202,7 +209,7 @@ export function CartDrawer({ collectionEnabled = false }: { collectionEnabled?: 
               </div>
               {!collect && (
                 <p className="text-xs text-muted-foreground">
-                  EU &amp; international shipping may be more at checkout
+                  {SHIPPING_NOTES[shippingRegion]}
                 </p>
               )}
             </div>
