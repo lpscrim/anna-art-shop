@@ -263,6 +263,8 @@ export function WorkGallery({
     : stockLevel;
 
   const handleCloseModal = () => {
+    // Close straight away: the URL change below waits for the server
+    setModalOpen(false);
     // replace to clean URL without adding a history entry
     router.replace(pathname, { scroll: false });
   };
