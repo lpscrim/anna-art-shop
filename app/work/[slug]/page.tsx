@@ -37,6 +37,12 @@ function describe(project: Project) {
   return `${project.title}${details ? ` (${details})` : ''}. ${kind} by Anna Maia.${sale}`;
 }
 
+// WhatsApp skips preview images over about 300 KB, and the uploaded originals are larger.
+// Share a 1200px copy from the site's image resizer instead (about 60-90 KB).
+function shareImage(imageUrl: string) {
+  return new URL(`/_next/image?url=${encodeURIComponent(imageUrl)}&w=1200&q=75`, getSiteUrl()).href;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = await find((await params).slug);
   if (!project) return { title: 'Artwork not found' };
@@ -51,13 +57,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url,
       title: `${project.title} | Anna Maia`,
       description,
-      ...(project.imageUrl && { images: [{ url: project.imageUrl, alt: project.title }] }),
+      ...(project.imageUrl && { images: [{ url: shareImage(project.imageUrl), alt: project.title }] }),
     },
     twitter: {
       card: 'summary_large_image',
       title: `${project.title} | Anna Maia`,
       description,
-      ...(project.imageUrl && { images: [project.imageUrl] }),
+      ...(project.imageUrl && { images: [shareImage(project.imageUrl)] }),
     },
   };
 }
