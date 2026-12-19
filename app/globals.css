@@ -34,7 +34,8 @@
 
 @font-face {
   font-family: 'EB Garamond';
-  src: url('/font/EBGaramond-VariableFont_wght.ttf') format('truetype');
+  /* WOFF2 with Latin characters only: 147 KB instead of the 934 KB TTF (kept in /public/font) */
+  src: url('/font/EBGaramond-VariableFont_wght.woff2') format('woff2');
   font-weight: 200 400 800;
   font-style: normal;
   font-display: swap;
@@ -42,7 +43,7 @@
 
 @font-face {
   font-family: 'EB Garamond';
-  src: url('/font/EBGaramond-Italic-VariableFont_wght.ttf') format('truetype');
+  src: url('/font/EBGaramond-Italic-VariableFont_wght.woff2') format('woff2');
   font-weight: 400 800;
   font-style: italic;
   font-display: swap;
@@ -82,8 +83,20 @@
 
 
 
+/* Stand-in shown until EB Garamond has loaded: Times New Roman scaled to EB Garamond's
+   width and line height, so the header and text don't visibly shrink when it arrives.
+   Width measured in the browser (header words about 97% of Times); heights from the font file. */
+@font-face {
+  font-family: 'EB Garamond Fallback';
+  src: local('Times New Roman'), local('Times New Roman PSMT'), local('Times');
+  size-adjust: 97%;
+  ascent-override: 103.8%;
+  descent-override: 30.7%;
+  line-gap-override: 0%;
+}
+
 :root {
-  font-family: 'EB Garamond', monospace;
+  font-family: 'EB Garamond', 'EB Garamond Fallback', monospace;
   --font-size: 16px;
   --background: rgb(252, 248, 242);
   --foreground: oklch(0.145 0 0);
@@ -236,19 +249,19 @@ html {
 }
 
 h1, h2, h3, h4, button, .title {
-  font-family: 'EB Garamond', sans-serif;
+  font-family: 'EB Garamond', 'EB Garamond Fallback', sans-serif;
   text-transform: none;
   font-weight: 200;
 }
 
 button {
-   font-family: 'EB Garamond', sans-serif;
+   font-family: 'EB Garamond', 'EB Garamond Fallback', sans-serif;
   text-transform: none;
   font-weight: 400;
 }
 
 body {
-  font-family: 'EB Garamond', sans-serif;
+  font-family: 'EB Garamond', 'EB Garamond Fallback', sans-serif;
 }
 
 @layer utilities {

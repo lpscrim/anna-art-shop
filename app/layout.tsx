@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { preload } from "react-dom";
 import { getSiteUrl } from './_lib/siteUrl';
 
 import "./globals.css";
@@ -67,6 +68,9 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Start loading the main font with the page instead of after the CSS
+  preload("/font/EBGaramond-VariableFont_wght.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+
   return (
     <html lang="en" >
       <body

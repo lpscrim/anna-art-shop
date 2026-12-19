@@ -80,7 +80,7 @@ export default function MailingListPopup() {
 
         {status === 'success' ? (
           <div className="py-8 text-center space-y-3">
-            <p className="text-2xl" style={{ fontFamily: 'EB Garamond, serif' }}>Thank you for signing up</p>
+            <p className="text-2xl" style={{ fontFamily: '"EB Garamond", "EB Garamond Fallback", serif' }}>Thank you for signing up</p>
             <p className="text-muted-foreground text-sm">You&apos;ll hear from Anna when inspiration strikes.</p>
             <div className="pt-4">
               <Button size="sm" onClick={dismiss}>Close</Button>
@@ -89,7 +89,7 @@ export default function MailingListPopup() {
         ) : (
           <div className="space-y-6">
             <div>
-              <h2 className="text-2xl md:text-3xl mb-4" style={{ fontFamily: 'EB Garamond, serif' }}>
+              <h2 className="text-2xl md:text-3xl mb-4" style={{ fontFamily: '"EB Garamond", "EB Garamond Fallback", serif' }}>
                 Anna Maia Newsletter
               </h2>
               <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
