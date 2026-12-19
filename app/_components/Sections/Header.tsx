@@ -13,9 +13,6 @@ export function Header() {
   const [onHero, setOnHero] = useState(pathname === "/");
   const router = useRouter();
 
-  const isWorkPage = pathname === "/work";
-  const isAboutPage = pathname === "/about";
-  const isAdminPage = pathname.startsWith("/admin");
   const { count, toggleCart } = useCart();
 
   useEffect(() => {
@@ -45,7 +42,9 @@ export function Header() {
     }
   };
 
-  const isLight = !isWorkPage && !isAdminPage && !isAboutPage && onHero;
+  // Only the home page has the hero. onHero can be left over from it after navigating away
+  // (other pages have no #home to watch), so check the page too.
+  const isLight = pathname === "/" && onHero;
 
   return (
     <header className={`fixed text-2xl top-0 left-0 right-0 z-900 px-6 `}>
