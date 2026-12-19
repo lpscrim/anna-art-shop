@@ -272,7 +272,7 @@ function CheckoutForm({
           <span>£{(subtotal / 100).toFixed(2)}</span>
         </div>
         <div className="flex justify-between text-muted-foreground">
-          <span>Shipping</span>
+          <span>{collect ? 'Collection' : 'Shipping (Royal Mail Tracked)'}</span>
           <span>
             {shippingStatus === 'updating'
               ? 'Updating…'
@@ -530,7 +530,7 @@ export default function CheckoutClient({ allowedCountries, paymentFailed = false
               <span>£{(subtotal / 100).toFixed(2)}</span>
             </div>
             <div className="flex justify-between">
-              <span>Shipping</span>
+              <span>{collect ? 'Collection' : 'Shipping (Royal Mail Tracked)'}</span>
               <span>{collect ? 'Edinburgh collection' : shippingRate === 0 ? 'Free' : `£${(shippingRate / 100).toFixed(2)}`}</span>
             </div>
             <div className="flex justify-between text-foreground font-semibold pt-1">

@@ -175,6 +175,7 @@ export function MainGallery({
               <div className="hidden md:flex flex-wrap gap-x-4 gap-y-1 text-background wrap-break-word max-w-full">
                 <span className="font-medium tracking-wider">{project.title}</span>
                 <span className="">{project.year}</span>
+                {getStockLevel(project) !== 0 && <span>£{(project.price_hw / 100).toFixed(2)}</span>}
               </div>
               {getStockLevel(project) === 0 && (
                 <h3 className="text-background text-base">Sold</h3>

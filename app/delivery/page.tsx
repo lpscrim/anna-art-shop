@@ -19,8 +19,8 @@ export default function DeliveryPage() {
 
       <PolicySection heading="How it is sent">
         <p>
-          Artworks are carefully packed and sent with Royal Mail. Delivery times after posting depend on the
-          Royal Mail service used.
+          Artworks are carefully packed and sent with Royal Mail Tracked, so your parcel can be followed all the
+          way to your door. Delivery times after posting depend on Royal Mail.
         </p>
       </PolicySection>
 
