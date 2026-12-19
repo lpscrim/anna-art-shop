@@ -48,7 +48,7 @@ export default async function AboutPage() {
           <div className="flex flex-col justify-center gap-8 ">
             <h1 className="text-4xl md:text-5xl tracking-tight">Anna Maia Zaitseva</h1>
             {about.statement && (
-              <p className="text-xl xl:text-2xl italic leading-relaxed" style={{ fontFamily: 'EB Garamond, serif' }}>
+              <p className="text-xl xl:text-2xl italic leading-relaxed" style={{ fontFamily: '"EB Garamond", "EB Garamond Fallback", serif' }}>
                 {about.statement}
               </p>
             )}
