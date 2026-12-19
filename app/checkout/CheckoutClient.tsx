@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
   Elements,
   PaymentElement,
@@ -292,6 +293,16 @@ function CheckoutForm({
           </button>
         </p>
       )}
+
+      <p className="text-xs text-muted-foreground">
+        By paying you agree to our{' '}
+        <Link href="/terms" target="_blank" className="underline underline-offset-2 hover:text-foreground">terms of sale</Link>.
+        See{' '}
+        <Link href="/delivery" target="_blank" className="underline underline-offset-2 hover:text-foreground">delivery</Link>
+        {' '}and{' '}
+        <Link href="/returns" target="_blank" className="underline underline-offset-2 hover:text-foreground">returns</Link>
+        {' '}(14 days to change your mind).
+      </p>
 
       <div className="flex flex-col sm:flex-row gap-3">
         <button
