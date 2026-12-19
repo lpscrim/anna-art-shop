@@ -353,7 +353,7 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
         
           <ImageWithFallback
             src={image}
-            alt="Gallery"
+            alt={isProject && name ? name : "Gallery"}
             width={1200}
             height={800}
             fill={false}

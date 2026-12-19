@@ -2,6 +2,7 @@ import { getProjects } from "@/app/_data/projects";
 import Button from "@/app/_components/UI/Layout/Button";
 import { Card } from "@/app/_components/UI/Layout/Card";
 import Link from "next/link";
+import { artworkPath } from "@/app/_lib/artworkSlug";
 
 export async function Projects() {
   const projects = await getProjects();
@@ -23,7 +24,7 @@ export async function Projects() {
           {displayed.map((project, idx) => (
             <Link
               key={project.id}
-              href={`/work?project=${project.id}`}
+              href={artworkPath(project)}
               className={`cursor-crosshair${idx === 3 ? " hidden md:block" : ""}`}
             >
               <div className="relative group">

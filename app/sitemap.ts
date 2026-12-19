@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getSiteUrl } from './_lib/siteUrl';
 import { createServerSupabase } from './_lib/supabase';
+import { artworkPath } from './_lib/artworkSlug';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = new URL(getSiteUrl()).origin;
@@ -67,6 +68,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   } catch {
     // Silently fall back to current date
+  }
+
+  // One entry per visible artwork (light query: no gallery images needed)
+  try {
+    const supabase = createServerSupabase();
+    const { data } = await supabase
+      .from('products')
+      .select('id, name, updated_at')
+      .eq('hidden', false)
+      .order('display_date', { ascending: false });
+    for (const p of data ?? []) {
+      entries.push({
+        url: `${baseUrl}${artworkPath({ id: p.id, title: p.name ?? '' })}`,
+        ...(p.updated_at && { lastModified: new Date(p.updated_at) }),
+        changeFrequency: 'monthly',
+        priority: 0.8,
+      });
+    }
+  } catch {
+    // Artworks missing from the sitemap is not worth failing it for
   }
 
   return entries;

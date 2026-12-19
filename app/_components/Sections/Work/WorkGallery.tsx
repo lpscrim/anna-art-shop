@@ -5,6 +5,7 @@ import  { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PhotoModal } from "./PhotoModal";
 import { MainGallery } from "./MainGallery";
+import { artworkPath } from "../../../_lib/artworkSlug";
 
 interface Project {
   id: number;
@@ -62,6 +63,8 @@ export function WorkGallery({
   const [productType, setProductType] = useState<'artwork' | 'print'>('artwork');
 
   const lastOpenedProjectIdRef = useRef<string | null>(null);
+  // Gallery address to return to when the popup closes
+  const galleryUrlRef = useRef<string>("/work");
 
   // ── Live stock map (single batched poll) ─────────────────────────
   const [liveStock, setLiveStock] = useState<Record<string, number>>({});
@@ -202,11 +205,11 @@ export function WorkGallery({
     setProductType(project.type ?? 'artwork');
     setModalOpen(true);
     lastOpenedProjectIdRef.current = String(project.id);
-    const next = new URLSearchParams(searchParams.toString());
-    next.set("project", String(project.id));
-    // replace not push — keeps ?project= out of history so browser back
-    // never re-opens the modal unexpectedly.
-    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+    // Show the artwork's own address (/work/title-id) while the popup is open, so it can be
+    // copied, shared or refreshed. replaceState changes the address without loading that page,
+    // and replace (not push) keeps it out of history, so browser Back never re-opens the popup.
+    galleryUrlRef.current = window.location.pathname + window.location.search;
+    window.history.replaceState(window.history.state, "", artworkPath(project));
   };
 
   // Deep link: /work?project={project.id}
@@ -248,14 +251,14 @@ export function WorkGallery({
     };
   }, [searchParams, projects, getStock]);
 
-  // Close modal when back button removes the project param
+  // Close modal when the address goes back to the gallery (no ?project= and not /work/...)
   useEffect(() => {
     const projectParam = searchParams.get("project");
-    if (!projectParam && modalOpen) {
+    if (!projectParam && pathname === "/work" && modalOpen) {
       setModalOpen(false);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+  }, [searchParams, pathname]);
 
   // Keep modal stock in sync with live polling
   const displayedStockLevel = modalOpen && stripePriceId && stripePriceId in liveStock
@@ -265,8 +268,14 @@ export function WorkGallery({
   const handleCloseModal = () => {
     // Close straight away: the URL change below waits for the server
     setModalOpen(false);
-    // replace to clean URL without adding a history entry
-    router.replace(pathname, { scroll: false });
+    if (searchParams.get("project")) {
+      // Opened from an old /work?project= link: clean the address
+      router.replace("/work", { scroll: false });
+    } else {
+      // Opened from the gallery: put the gallery address back, without a reload or history entry
+      const back = galleryUrlRef.current.startsWith("/work") ? galleryUrlRef.current : "/work";
+      window.history.replaceState(window.history.state, "", back);
+    }
   };
 
   const handleThumbClick = (idx: number) => {
