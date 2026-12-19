@@ -1,6 +1,7 @@
 "use client";
 
 import { Card } from "../../UI/Layout/Card";
+import { artworkPath } from "../../../_lib/artworkSlug";
 
 interface Project {
   id: number;
@@ -158,6 +159,17 @@ export function MainGallery({
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 px-0">
         {filteredProjects.map((project, idx) => (
           <div key={project.id} className="relative group">
+            {/* A real link, so search engines find each artwork's page and Ctrl/Cmd-click opens it
+                in a new tab. A plain click opens the popup as before. */}
+            <a
+              href={artworkPath(project)}
+              className="block cursor-crosshair"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onCardClick(idx, project);
+              }}
+            >
             <Card
               key={project.id}
               categories={project.categories}
@@ -169,8 +181,8 @@ export function MainGallery({
               imageWidth={900}
               imageHeight={1125}
               imageQuality="auto:eco"
-              handleOnClick={() => onCardClick(idx, project)}
             />
+            </a>
             <div className="absolute inset-x-0 text-lg top-4 px-4 group-hover:opacity-100 opacity-0 flex flex-col group-hover:mt-2 z-60 transition-all duration-500 pointer-events-none max-w-full">
               <div className="hidden md:flex flex-wrap gap-x-4 gap-y-1 text-background wrap-break-word max-w-full">
                 <span className="font-medium tracking-wider">{project.title}</span>
