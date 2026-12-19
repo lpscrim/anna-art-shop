@@ -3,6 +3,9 @@ import { getSiteUrl } from './_lib/siteUrl';
 import { createServerSupabase } from './_lib/supabase';
 import { artworkPath } from './_lib/artworkSlug';
 
+// Read the artwork list per request so new pieces appear without a redeploy
+export const dynamic = 'force-dynamic';
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = new URL(getSiteUrl()).origin;
   const lastModified = new Date();
@@ -52,42 +55,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  // Pull latest product update date from Supabase if available
-  try {
-    const supabase = createServerSupabase();
-    const { data } = await supabase
-      .from('products')
-      .select('updated_at')
-      .order('updated_at', { ascending: false })
-      .limit(1)
-      .single();
-
-    if (data?.updated_at) {
-      // Update /work entry with actual last modified date
-      entries[1].lastModified = new Date(data.updated_at);
-    }
-  } catch {
-    // Silently fall back to current date
-  }
-
   // One entry per visible artwork (light query: no gallery images needed)
   try {
     const supabase = createServerSupabase();
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('products')
-      .select('id, name, updated_at')
+      .select('id, name')
       .eq('hidden', false)
       .order('display_date', { ascending: false });
+    if (error) throw error;
     for (const p of data ?? []) {
       entries.push({
         url: `${baseUrl}${artworkPath({ id: p.id, title: p.name ?? '' })}`,
-        ...(p.updated_at && { lastModified: new Date(p.updated_at) }),
+        lastModified,
         changeFrequency: 'monthly',
         priority: 0.8,
       });
     }
-  } catch {
+  } catch (err) {
     // Artworks missing from the sitemap is not worth failing it for
+    console.error('Sitemap: failed to list artworks:', err);
   }
 
   return entries;
