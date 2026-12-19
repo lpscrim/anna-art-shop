@@ -41,6 +41,7 @@ export async function Projects() {
                   <div className="hidden md:flex flex-wrap gap-x-4 gap-y-1 text-background wrap-break-word max-w-full">
                     <span className="font-medium tracking-wider">{project.title}</span>
                     <span>{project.year}</span>
+                    {project.stock_level !== 0 && <span>£{(project.price_hw / 100).toFixed(2)}</span>}
                   </div>
                   {project.stock_level === 0 && (
                     <span className="text-background text-base">Sold</span>

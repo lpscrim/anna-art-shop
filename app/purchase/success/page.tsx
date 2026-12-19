@@ -133,7 +133,9 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
           <span>£{(subtotal / 100).toFixed(2)}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-muted-foreground">Shipping</span>
+          <span className="text-muted-foreground">
+            {pi.metadata?.collection === "true" ? "Collection" : "Shipping (Royal Mail Tracked)"}
+          </span>
           <span>
             {shippingCost === 0 ? "Free" : `£${(shippingCost / 100).toFixed(2)}`}
           </span>

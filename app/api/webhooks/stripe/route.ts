@@ -235,7 +235,7 @@ async function notifyClientFromCharge(charge: Stripe.Charge, stripe: ReturnType<
 
       <table style="width:100%;max-width:400px;border-collapse:collapse;font-size:14px">
         ${subtotal !== null ? `<tr><td style="color:#555;padding:4px 0">Subtotal</td><td style="text-align:right">${fmt(subtotal)}</td></tr>` : ''}
-        ${shippingCost !== null ? `<tr><td style="color:#555;padding:4px 0">Shipping</td><td style="text-align:right">${shippingCost === 0 ? 'Free' : fmt(shippingCost)}</td></tr>` : ''}
+        ${shippingCost !== null ? `<tr><td style="color:#555;padding:4px 0">${isCollection ? 'Collection' : 'Shipping (Royal Mail Tracked)'}</td><td style="text-align:right">${shippingCost === 0 ? 'Free' : fmt(shippingCost)}</td></tr>` : ''}
         <tr style="border-top:1px solid #eee"><td style="padding:8px 0 4px;font-weight:600;font-size:15px">Total</td><td style="text-align:right;font-weight:600;font-size:15px;padding-top:8px">${fmt(amountTotal)}</td></tr>
       </table>
 
