@@ -23,7 +23,10 @@ export function Card(project: {
         fill={useFill}
         width={!useFill ? project.imageWidth : undefined}
         height={!useFill ? project.imageHeight : undefined}
-        quality={project.imageQuality}
+        quality={project.imageQuality ?? 85}
+        // Grid thumbnails are resized by Next/Vercel to the size they're shown at, instead of
+        // downloading the 2048px original. The full-size view elsewhere stays unoptimized.
+        unoptimized={false}
         className={`w-full h-full object-cover transition-all duration-500 scale-110 group-hover:scale-115`}
       />
       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-300" />

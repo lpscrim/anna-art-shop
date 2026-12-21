@@ -34,7 +34,7 @@ export async function Projects() {
                   categories={project.categories}
                   galleryImages={project.galleryImages}
                   year={project.year}
-                  imageSizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  imageSizes="(min-width: 1280px) 25vw, (min-width: 768px) 50vw, 100vw"
                   imageWidth={900}
                   imageHeight={1125}
                 />
@@ -42,11 +42,10 @@ export async function Projects() {
                   <div className="hidden md:flex flex-wrap gap-x-4 gap-y-1 text-background wrap-break-word max-w-full">
                     <span className="font-medium tracking-wider">{project.title}</span>
                     <span>{project.year}</span>
-                    {project.stock_level !== 0 && <span>£{(project.price_hw / 100).toFixed(2)}</span>}
                   </div>
-                  {project.stock_level === 0 && (
-                    <span className="text-background text-base">Sold</span>
-                  )}
+                  <span className="text-background text-base">
+                    {project.stock_level === 0 ? "Sold" : `£${(project.price_hw / 100).toFixed(2)}`}
+                  </span>
                 </div>
                 <div className="md:hidden text-base px-4 py-2 bg-background text-foreground/90 flex flex-col z-50 pointer-events-none max-w-full">
                   <div className="flex flex-wrap gap-x-4 gap-y-1 mx-auto wrap-break-word max-w-full">

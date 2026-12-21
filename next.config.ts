@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
   },
   images: {
     formats: ['image/avif', 'image/webp'],
+    // 85 for artwork thumbnails (Card); 75 is Next's default for everything else.
+    qualities: [75, 85],
+    // Uploaded images get a unique name and are never overwritten, so resized copies can be
+    // cached for 31 days. That keeps Vercel image transformations (and their cost) to a minimum.
+    minimumCacheTTL: 2678400,
     remotePatterns: [
       {
         protocol: 'https',

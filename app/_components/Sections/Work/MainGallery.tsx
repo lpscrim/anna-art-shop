@@ -177,21 +177,19 @@ export function MainGallery({
               galleryImages={project.galleryImages}
               year={project.year}
               title={project.title}
-              imageSizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
+              imageSizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw"
               imageWidth={900}
               imageHeight={1125}
-              imageQuality="auto:eco"
             />
             </a>
             <div className="absolute inset-x-0 text-lg top-4 px-4 group-hover:opacity-100 opacity-0 flex flex-col group-hover:mt-2 z-60 transition-all duration-500 pointer-events-none max-w-full">
               <div className="hidden md:flex flex-wrap gap-x-4 gap-y-1 text-background wrap-break-word max-w-full">
                 <span className="font-medium tracking-wider">{project.title}</span>
                 <span className="">{project.year}</span>
-                {getStockLevel(project) !== 0 && <span>£{(project.price_hw / 100).toFixed(2)}</span>}
               </div>
-              {getStockLevel(project) === 0 && (
-                <h3 className="text-background text-base">Sold</h3>
-              )}
+              <span className="text-background text-base">
+                {getStockLevel(project) === 0 ? "Sold" : `£${(project.price_hw / 100).toFixed(2)}`}
+              </span>
             </div>
             <div className="md:hidden text-base px-4 py-2 bg-background text-foreground/90 group-hover:opacity-100 opacity-100 flex flex-col z-50 transition-all duration-500 pointer-events-none max-w-full">
               <div className="flex flex-wrap gap-x-4 gap-y-1 mx-auto wrap-break-word max-w-full">
