@@ -5,6 +5,7 @@ import { getShippingRates, resolveShippingRate } from '@/app/_lib/shippingSettin
 import { chunkMetadataValue } from '@/app/_lib/stripeMetadataChunks';
 import { RESERVATION_MINUTES } from '@/app/_lib/reservations';
 import type Stripe from 'stripe';
+import { rateLimitResponse } from '@/app/_lib/rateLimit';
 
 interface CartLineItem {
   priceId: string;
@@ -12,6 +13,10 @@ interface CartLineItem {
 }
 
 export async function POST(req: NextRequest) {
+  // Each checkout reserves stock for 30 minutes, so cap how often one visitor can do it.
+  const limited = rateLimitResponse(req, 'checkout', 10, 10 * 60 * 1000);
+  if (limited) return limited;
+
   let reservations: { stripe_price_id: string; qty: number }[] = [];
   try {
     const body = await req.json();
