@@ -32,7 +32,7 @@ POST /api/payment-intent
 charge.succeeded        payment_intent.canceled
     │                           │
     ▼                           ▼
-notifyClientFromCharge()  Supabase RPC: restore_stock
+notifyClientFromCharge()  Supabase RPC: restore_stock_once
 (Resend email)
 ```
 
@@ -136,7 +136,7 @@ Bucket: `about-images`
 All-or-nothing: decrements `stock_level` for every item, or for none if any is out of stock. Each item must appear once; the payment route combines repeats. Returns an array of `{ stripe_price_id, title, reserved }` where `reserved: false` means out of stock.
 
 #### `restore_stock(items)`
-Increments `stock_level` back. Called on PI cancellation.
+Increments `stock_level` back. Called when checkout fails after stock was reserved. Cancellations use `restore_stock_once(p_payment_intent_id, p_items)`, which only restores each PaymentIntent once.
 
 ---
 
@@ -254,7 +254,7 @@ Verifies Stripe's signature. Supports both a standard webhook secret (`STRIPE_WE
 ### `payment_intent.canceled`
 
 - Parses `reserved_items` from PI metadata
-- Calls `restore_stock` RPC to return items to stock
+- Calls `restore_stock_once` to return the items, once per PaymentIntent. If it fails, the webhook returns 500 so Stripe retries
 
 ---
 
@@ -355,7 +355,7 @@ POST /api/payment-intent
 charge.succeeded        payment_intent.canceled
     │                           │
     ▼                           ▼
-notifyClientFromCharge()  Supabase RPC: restore_stock
+notifyClientFromCharge()  Supabase RPC: restore_stock_once
 (Resend email)
 ```
 
@@ -417,8 +417,7 @@ These must exist in your Supabase project:
 All-or-nothing: decrements `stock_level` for every item, or for none if any is out of stock. Each item must appear once; the payment route combines repeats. Returns an array of `{ stripe_price_id, title, reserved }` where `reserved: false` means out of stock.
 
 #### `restore_stock(items)`
-Increments `stock_level` back. Called on:
-- Session expiry (webhook)
+Increments `stock_level` back. Cancellations use `restore_stock_once` instead. Called on:
 - Checkout failing after stock was reserved (e.g. a Stripe error)
 
 ---
@@ -503,7 +502,7 @@ Returns `{ clientSecret, paymentIntentId, cancelToken, ... }` — the browser st
 **File:** `app/purchase/success/page.tsx`
 
 Server component. Retrieves the session from Stripe, verifies `payment_status === 'paid'`, displays order summary. Also renders `<ClearCart />` (client component that empties localStorage cart).
-Server component. Retrieves the PaymentIntent from Stripe using the `payment_intent` query param, verifies `status === 'succeeded'`, displays the order summary, and renders `<ClearCart />`.
+Server component. Retrieves the PaymentIntent from Stripe using the `payment_intent` query param, checks `payment_intent_client_secret` matches, verifies `status === 'succeeded'`, displays the order summary, and renders `<ClearCart />`.
 
 ### Cancelled — `/purchase/cancelled`
 
@@ -530,7 +529,7 @@ Verifies Stripe's signature using `STRIPE_WEBHOOK_SECRET` before processing any 
 
 ### `payment_intent.canceled`
 - Parses `reserved_items` from PaymentIntent metadata
-- Calls `restore_stock` RPC to return items to available stock
+- Calls `restore_stock_once` to return the items, once per PaymentIntent. If it fails, the webhook returns 500 so Stripe retries
 
 ---
 

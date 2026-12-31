@@ -18,11 +18,29 @@ export function connectOptions(): Stripe.RequestOptions | undefined {
 }
 
 /**
+ * Puts a cancelled PaymentIntent's stock back. Safe to call more than once: the database
+ * records each PaymentIntent, so only the first call changes the stock.
+ */
+export async function restoreReservedStock(pi: Stripe.PaymentIntent): Promise<void> {
+  const reserved = JSON.parse(
+    readChunkedMetadataValue(pi.metadata, 'reserved_items') || '[]',
+  ) as { stripe_price_id: string; qty: number }[];
+  if (reserved.length === 0) return;
+
+  const { error } = await createServerSupabase().rpc('restore_stock_once', {
+    p_payment_intent_id: pi.id,
+    p_items: reserved.map(({ stripe_price_id, qty }) => ({ stripe_price_id, qty })),
+  });
+  if (error) throw new Error(`Failed to restore stock for ${pi.id}: ${error.message}`);
+  revalidatePath('/work');
+  revalidatePath('/');
+}
+
+/**
  * Cancels an unpaid PaymentIntent and puts its stock back.
  * Returns false if it can no longer be cancelled (paid, processing or already cancelled).
  *
- * Stripe only lets a PaymentIntent be cancelled once, so if two callers race,
- * only the one whose cancel succeeds restores the stock.
+ * The payment_intent.canceled webhook also restores the stock, which covers a failure here.
  */
 export async function releaseReservation(pi: Stripe.PaymentIntent): Promise<boolean> {
   if (!CANCELLABLE.includes(pi.status)) return false;
@@ -30,28 +48,15 @@ export async function releaseReservation(pi: Stripe.PaymentIntent): Promise<bool
   const stripe = getStripe();
   const opts = connectOptions();
 
-  // Flag first, so the payment_intent.canceled webhook skips its own restore.
-  await stripe.paymentIntents.update(pi.id, { metadata: { stock_restored: 'true' } }, opts);
-
   try {
     await stripe.paymentIntents.cancel(pi.id, {}, opts);
   } catch (err) {
     const latest = await stripe.paymentIntents.retrieve(pi.id, {}, opts);
     if (!CANCELLABLE.includes(latest.status)) return false;
-    // Still open: clear the flag so a later cancellation restores the stock.
-    await stripe.paymentIntents.update(pi.id, { metadata: { stock_restored: '' } }, opts);
     throw err;
   }
 
-  const reserved = JSON.parse(
-    readChunkedMetadataValue(pi.metadata, 'reserved_items') || '[]',
-  ) as { stripe_price_id: string; qty: number }[];
-  if (reserved.length > 0) {
-    const { error } = await createServerSupabase().rpc('restore_stock', { items: reserved });
-    if (error) throw new Error(`Failed to restore stock for ${pi.id}: ${error.message}`);
-    revalidatePath('/work');
-    revalidatePath('/');
-  }
+  await restoreReservedStock(pi);
   return true;
 }
 
