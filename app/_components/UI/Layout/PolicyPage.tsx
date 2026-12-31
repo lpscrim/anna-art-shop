@@ -16,7 +16,7 @@ export function PolicyPage({ title, children }: { title: string; children: React
 export function PolicySection({ heading, children }: { heading: string; children: React.ReactNode }) {
   return (
     <section className="space-y-4">
-      <h2 className="text-xs tracking-widest text-muted-foreground uppercase">{heading}</h2>
+      <h2 className="text-xl md:text-2xl tracking-tight">{heading}</h2>
       {children}
     </section>
   );
