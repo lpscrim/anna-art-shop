@@ -1,11 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useRouter } from "next/navigation";
 import NavIcon from "../UI/Nav/NavIcon";
 import { useCart } from "../Cart/CartContext";
+
+// Scrolls to a section and stays on it while content above is still loading in and pushing it
+// down. Stops once the page has settled, or as soon as the visitor scrolls themselves.
+function scrollToAndHold(hash: string) {
+  const align = () => document.querySelector(hash)?.scrollIntoView({ behavior: "instant" });
+  const stopEvents = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+  let settleTimer: ReturnType<typeof setTimeout>;
+
+  const observer = new ResizeObserver(() => {
+    align();
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(stop, 2000);
+  });
+  function stop() {
+    observer.disconnect();
+    clearTimeout(settleTimer);
+    clearTimeout(maxTimer);
+    stopEvents.forEach((e) => window.removeEventListener(e, stop));
+  }
+
+  const maxTimer = setTimeout(stop, 8000);
+  stopEvents.forEach((e) => window.addEventListener(e, stop, { passive: true }));
+  observer.observe(document.body);
+  return stop;
+}
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -14,6 +39,16 @@ export function Header() {
   const router = useRouter();
 
   const { count, toggleCart } = useCart();
+
+  // Section to scroll to once the home page opens, set when a link is clicked on another page.
+  const pendingHash = useRef<string | null>(null);
+
+  useEffect(() => {
+    const hash = pendingHash.current;
+    pendingHash.current = null;
+    if (pathname !== "/" || !hash) return;
+    return scrollToAndHold(hash);
+  }, [pathname]);
 
   useEffect(() => {
     const hero = document.getElementById("home");
@@ -38,6 +73,7 @@ export function Header() {
         el.scrollIntoView({ behavior: "smooth" });
       }
     } else {
+      pendingHash.current = hash || null;
       router.push("/" + hash);
     }
   };

@@ -38,16 +38,16 @@ export async function Projects() {
                   imageWidth={900}
                   imageHeight={1125}
                 />
-                <div className="absolute inset-x-0 text-lg top-4 px-4 group-hover:opacity-100 opacity-0 flex flex-col group-hover:mt-2 z-60 transition-all duration-500 pointer-events-none max-w-full">
+                <div className="absolute inset-x-0 text-base top-4 px-4 group-hover:opacity-100 opacity-0 flex flex-col group-hover:mt-2 z-60 transition-all duration-500 pointer-events-none max-w-full">
                   <div className="hidden md:flex flex-wrap gap-x-4 gap-y-1 text-background wrap-break-word max-w-full">
                     <span className="font-medium tracking-wider">{project.title}</span>
                     <span>{project.year}</span>
                   </div>
-                  <span className="text-background text-base">
+                  <span className="text-background text-sm">
                     {project.stock_level === 0 ? "Sold" : `£${(project.price_hw / 100).toFixed(2)}`}
                   </span>
                 </div>
-                <div className="md:hidden text-base px-4 py-2 bg-background text-foreground/90 flex flex-col z-50 pointer-events-none max-w-full">
+                <div className="md:hidden text-sm px-4 py-2 bg-background text-foreground/90 flex flex-col z-50 pointer-events-none max-w-full">
                   <div className="flex flex-wrap gap-x-4 gap-y-1 mx-auto wrap-break-word max-w-full">
                     <span className="font-semibold">{project.title},</span>
                     <span>{project.dimensions},</span>

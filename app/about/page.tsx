@@ -48,12 +48,12 @@ export default async function AboutPage() {
           <div className="flex flex-col justify-center gap-8 ">
             <h1 className="text-4xl md:text-5xl tracking-tight">Anna Maia Zaitseva</h1>
             {about.statement && (
-              <p className="text-xl xl:text-2xl italic leading-relaxed" style={{ fontFamily: '"EB Garamond", "EB Garamond Fallback", serif' }}>
+              <p className="text-lg xl:text-xl italic leading-relaxed" style={{ fontFamily: '"EB Garamond", "EB Garamond Fallback", serif' }}>
                 {about.statement}
               </p>
             )}
             {about.bio && about.bio.split(/\r?\n\r?\n+/).filter(Boolean).map((para, i) => (
-              <p key={i} className="text-base xl:text-lg text-muted-foreground leading-relaxed">
+              <p key={i} className="text-base text-muted-foreground leading-relaxed">
                 {para}
               </p>
             ))}
@@ -65,7 +65,7 @@ export default async function AboutPage() {
       {about.gallery_images.length > 0 && (
         <section className="px-6 py-16 bg-muted/20">
           <div className="max-w-7xl mx-auto">
-            <p className="text-xs tracking-widest text-muted-foreground uppercase mb-8">Gallery</p>
+            <p className="text-xl md:text-2xl tracking-tight mb-8">Gallery</p>
             <AboutGallery images={about.gallery_images} />
           </div>
         </section>
@@ -77,7 +77,7 @@ export default async function AboutPage() {
         {/* Solo Exhibitions */}
         {soloExhibitions.length > 0 && (
           <div className="mb-16">
-            <h2 className="text-xs tracking-widest text-muted-foreground uppercase mb-8">Solo Exhibitions</h2>
+            <h2 className="text-xl md:text-2xl tracking-tight mb-8">Solo Exhibitions</h2>
             <div className="space-y-3">
               {[...soloExhibitions].sort((a, b) => Number(b.year) - Number(a.year)).map((ex, i) => (
                 <div key={i} className="grid grid-cols-[4rem_1fr] gap-4 text-base border-b border-muted pb-3">
@@ -95,7 +95,7 @@ export default async function AboutPage() {
         {/* Group Exhibitions */}
         {groupExhibitions.length > 0 && (
           <div className="mb-16">
-            <h2 className="text-xs tracking-widest text-muted-foreground uppercase mb-8">Group Exhibitions</h2>
+            <h2 className="text-xl md:text-2xl tracking-tight mb-8">Group Exhibitions</h2>
             <div className="space-y-3">
               {[...groupExhibitions].sort((a, b) => Number(b.year) - Number(a.year)).map((ex, i) => (
                 <div key={i} className="grid grid-cols-[4rem_1fr] gap-4 text-base border-b border-muted pb-3">
@@ -112,7 +112,7 @@ export default async function AboutPage() {
 
         {visibleResidencies.length > 0 && (
           <div className="mb-16">
-            <h2 className="text-xs tracking-widest text-muted-foreground uppercase mb-8">Residencies</h2>
+            <h2 className="text-xl md:text-2xl tracking-tight mb-8">Residencies</h2>
             <div className="space-y-3">
               {[...visibleResidencies].sort((a, b) => Number(b.year) - Number(a.year)).map((residency, i) => (
                 <div key={i} className="grid grid-cols-[4rem_1fr] gap-4 text-base border-b border-muted pb-3">
@@ -130,7 +130,7 @@ export default async function AboutPage() {
         {/* Awards */}
         {visibleAwards.length > 0 && (
           <div className="mb-16">
-            <h2 className="text-xs tracking-widest text-muted-foreground uppercase mb-8">Awards &amp; Recognition</h2>
+            <h2 className="text-xl md:text-2xl tracking-tight mb-8">Awards &amp; Recognition</h2>
             <div className="space-y-3">
               {[...visibleAwards].sort((a, b) => Number(b.year) - Number(a.year)).map((aw, i) => (
                 <div key={i} className="grid grid-cols-[4rem_1fr] gap-4 text-base border-b border-muted pb-3">
@@ -145,7 +145,7 @@ export default async function AboutPage() {
         {/* Press */}
         {visiblePress.length > 0 && (
           <div className="mb-16">
-            <h2 className="text-xs tracking-widest text-muted-foreground uppercase mb-8">Press &amp; Publications</h2>
+            <h2 className="text-xl md:text-2xl tracking-tight mb-8">Press &amp; Publications</h2>
             <div className="space-y-3">
               {[...visiblePress].sort((a, b) => Number(b.year) - Number(a.year)).map((pr, i) => (
                 <div key={i} className="grid grid-cols-[4rem_1fr] gap-4 text-base border-b border-muted pb-3">
@@ -173,7 +173,7 @@ export default async function AboutPage() {
         {/* Education */}
         {visibleEducation.length > 0 && (
           <div className="mb-16">
-            <h2 className="text-xs tracking-widest text-muted-foreground uppercase mb-8">Education</h2>
+            <h2 className="text-xl md:text-2xl tracking-tight mb-8">Education</h2>
             <div className="space-y-3">
               {[...visibleEducation].sort((a, b) => Number(b.year) - Number(a.year)).map((ed, i) => (
                 <div key={i} className="grid grid-cols-[4rem_1fr] gap-4 text-base border-b border-muted pb-3">

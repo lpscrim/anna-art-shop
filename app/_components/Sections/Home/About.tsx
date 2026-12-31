@@ -16,7 +16,7 @@ export async function About() {
         </div>
 
         <div className="grid md:grid-cols-2 gap-16 max-w-7xl mx-auto">
-          <div className="space-y-6 text-xl xl:text-2xl">
+          <div className="space-y-6 text-lg">
             {text.split(/\r?\n\r?\n+/).filter(Boolean).map((para, i) => (
               <p key={i}>{para}</p>
             ))}
