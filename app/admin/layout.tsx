@@ -12,7 +12,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-  <div className="min-h-[82svh]">
+  <div className="admin-area min-h-[82svh]">
     <AdminAuthGate>{children}</AdminAuthGate>
     <AdminBackButton />
   </div>

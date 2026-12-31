@@ -68,8 +68,8 @@ function RateField({
         >
           {pending ? 'Saving…' : 'Save'}
         </button>
-        {error && <p className="text-xs text-red-500 whitespace-nowrap">{error}</p>}
-        {saved && <p className="text-xs text-green-600">Saved.</p>}
+        {error && <p className="text-xs text-red-700 whitespace-nowrap">{error}</p>}
+        {saved && <p className="text-xs text-green-800">Saved.</p>}
       </div>
     </form>
   );
