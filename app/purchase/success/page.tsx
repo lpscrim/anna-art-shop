@@ -4,16 +4,23 @@ import Link from "next/link";
 import { ClearCart } from "./clearCart";
 import { ImageWithFallback } from "../../_components/UI/Layout/ImageWithFallback";
 import { readChunkedMetadataValue } from "@/app/_lib/stripeMetadataChunks";
+import type { Metadata } from "next";
 import type Stripe from "stripe";
 
+export const metadata: Metadata = {
+  robots: { index: false },
+  referrer: "no-referrer",
+};
+
 interface SuccessPageProps {
-  searchParams: Promise<{ payment_intent?: string }>;
+  searchParams: Promise<{ payment_intent?: string; payment_intent_client_secret?: string }>;
 }
 
 export default async function SuccessPage({ searchParams }: SuccessPageProps) {
-  const { payment_intent } = await searchParams;
+  // Stripe adds both of these when it sends the customer back
+  const { payment_intent, payment_intent_client_secret: clientSecret } = await searchParams;
 
-  if (!payment_intent) redirect("/work");
+  if (typeof payment_intent !== "string" || typeof clientSecret !== "string") redirect("/work");
 
   const stripe = getStripe();
 
@@ -32,6 +39,9 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
   } catch {
     redirect("/work");
   }
+
+  // The payment ID alone is not enough: only the customer who paid has the secret
+  if (pi.client_secret !== clientSecret) redirect("/work");
 
   if (pi.status === "canceled") redirect("/purchase/cancelled");
 
@@ -68,22 +78,7 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
   const shippingCost = parseInt(pi.metadata?.shipping_amount ?? "0", 10);
   const subtotal = pi.amount - shippingCost;
 
-  const billingName = charge?.billing_details?.name ?? null;
   const billingEmail = charge?.billing_details?.email ?? null;
-  const shipping = charge?.shipping ?? pi.shipping;
-  const phone = (shipping as { phone?: string } | null)?.phone ?? null;
-
-  const shippingAddress = shipping?.address
-    ? [
-        shipping.address.line1,
-        shipping.address.line2,
-        shipping.address.city,
-        shipping.address.postal_code,
-        shipping.address.country,
-      ]
-        .filter(Boolean)
-        .join(", ")
-    : null;
 
   return (
     <section className="min-h-[75svh] px-6 py-24 xl:py-32 max-w-2xl mx-auto">
@@ -94,15 +89,6 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
         Your order has been confirmed. A receipt has been sent to{" "}
         <span className="text-foreground">{billingEmail}</span>.
       </p>
-
-      {/* Customer details */}
-      <div className="mb-10 space-y-1 text-sm">
-        {billingName && <p className="text-foreground">{billingName}</p>}
-        {phone && <p className="text-muted-foreground">{phone}</p>}
-        {shippingAddress && (
-          <p className="text-muted-foreground">{shippingAddress}</p>
-        )}
-      </div>
 
       <div className="border-t border-foreground/10">
         {reservedItems.map((item, idx) => (

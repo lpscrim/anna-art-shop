@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getStripe } from '@/app/_lib/stripe';
-import { createServerSupabase } from '@/app/_lib/supabase';
+import { restoreReservedStock } from '@/app/_lib/reservations';
 import { revalidatePath } from 'next/cache';
 import type Stripe from 'stripe';
 import { Resend } from 'resend';
@@ -67,20 +67,14 @@ export async function POST(req: NextRequest) {
 
   if (event.type === 'payment_intent.canceled') {
     const pi = event.data.object as Stripe.PaymentIntent;
-    // Skip if the cancel endpoint already restored stock (flag set before cancellation)
-    if (pi.metadata?.stock_restored === 'true') {
-      return NextResponse.json({ received: true });
-    }
-    const raw = readChunkedMetadataValue(pi.metadata, 'reserved_items');
-    if (raw) {
+    // Checkouts cancelled by older versions of the site carry this flag and are already restored
+    if (pi.metadata?.stock_restored !== 'true') {
       try {
-        const reserved = JSON.parse(raw) as { stripe_price_id: string; qty: number }[];
-        const supabase = createServerSupabase();
-        await supabase.rpc('restore_stock', { items: reserved });
-        revalidatePath('/work');
-        revalidatePath('/');
+        await restoreReservedStock(pi);
       } catch (err) {
         console.error('Failed to restore stock on PI cancellation:', err);
+        // Stripe retries the event, and the stock is still only restored once
+        return NextResponse.json({ error: 'Stock restore failed' }, { status: 500 });
       }
     }
   }
