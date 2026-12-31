@@ -58,8 +58,8 @@ export function ShippingRegionToggle({ current }: { current: ShippingRegion }) {
           </span>
         </button>
       ))}
-      {error && <p className="text-sm text-red-500">{error}</p>}
-      {saved && <p className="text-sm text-green-600">Saved.</p>}
+      {error && <p className="text-sm text-red-700">{error}</p>}
+      {saved && <p className="text-sm text-green-800">Saved.</p>}
     </div>
   );
 }

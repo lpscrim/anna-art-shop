@@ -45,7 +45,7 @@ export function DispatchButton({ paymentIntentId, dispatched, dispatchedAt }: Pr
           })}
         </span>
       )}
-      {error && <span className="text-xs text-red-500">{error}</span>}
+      {error && <span className="text-xs text-red-700">{error}</span>}
     </div>
   );
 }
