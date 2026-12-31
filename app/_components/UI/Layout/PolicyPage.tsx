@@ -7,7 +7,7 @@ export function PolicyPage({ title, children }: { title: string; children: React
       <article className="px-6 pt-26 pb-4 max-w-3xl mx-auto">
         <h1 className="text-4xl md:text-5xl tracking-tight mb-3">{title}</h1>
         <p className="text-sm text-muted-foreground mb-12">Last updated {POLICIES_UPDATED}</p>
-        <div className="space-y-10 text-base xl:text-lg leading-relaxed">{children}</div>
+        <div className="space-y-10 text-base leading-relaxed">{children}</div>
       </article>
     </main>
   );
@@ -16,7 +16,7 @@ export function PolicyPage({ title, children }: { title: string; children: React
 export function PolicySection({ heading, children }: { heading: string; children: React.ReactNode }) {
   return (
     <section className="space-y-4">
-      <h2 className="text-xl md:text-2xl tracking-tight">{heading}</h2>
+      <h2 className="text-xl md:text-2xl tracking-tight text-foreground">{heading}</h2>
       {children}
     </section>
   );
