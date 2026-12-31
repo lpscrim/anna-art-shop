@@ -4,7 +4,7 @@ export function ProjectsSkeleton() {
       <div className="mx-auto">
         <div className="mb-16">
           <p className="text-muted-foreground mb-2">02</p>
-          <h2 className="text-3xl md:text-5xl tracking-tight">
+          <h2 className="text-2xl md:text-4xl tracking-tight">
             SELECTED WORKS
           </h2>
         </div>
