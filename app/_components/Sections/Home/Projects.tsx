@@ -15,7 +15,7 @@ export async function Projects() {
     <section id="work" className="min-h-screen px-6 py-24 ">
       <div className=" mx-auto">
         <div className="mb-16 xl:mb-24">
-          <h2 className="text-3xl md:text-5xl tracking-tight">
+          <h2 className="text-2xl md:text-4xl tracking-tight">
             Recent work
           </h2>
         </div>

@@ -84,7 +84,7 @@ export function Header() {
           {/* Desktop Navigation */}
           <nav className="hidden md:flex gap-8 ">
             <button
-              className={`relative title text-2xl nav-underline transition-colors duration-500 ${isLight ? "text-card" : "text-foreground"}`}
+              className={`relative title text-lg nav-underline transition-colors duration-500 ${isLight ? "text-card" : "text-foreground"}`}
             >
               <Link
                 href="/work"
@@ -117,7 +117,7 @@ export function Header() {
               </Link>
             </button>
             <button
-              className={`relative title text-2xl cursor-crosshair nav-underline transition-colors duration-500 ${isLight ? "text-card" : "text-foreground"}`}
+              className={`relative title text-lg cursor-crosshair nav-underline transition-colors duration-500 ${isLight ? "text-card" : "text-foreground"}`}
             >
               <Link href="/about" className="cursor-crosshair">
                 <span
@@ -141,7 +141,7 @@ export function Header() {
               </Link>
             </button>
             <button
-              className={`relative title text-2xl cursor-crosshair nav-underline transition-colors duration-500 ${isLight ? "text-card" : "text-foreground"}`}
+              className={`relative title text-lg cursor-crosshair nav-underline transition-colors duration-500 ${isLight ? "text-card" : "text-foreground"}`}
               onClick={() => conditionalScrollTo("#contact")}
             >
               <span
@@ -164,7 +164,7 @@ export function Header() {
               </span>
             </button>
             <button
-              className={`relative title text-2xl cursor-crosshair nav-underline transition-colors duration-500 ${isLight ? "text-card" : "text-foreground"}`}
+              className={`relative title text-lg cursor-crosshair nav-underline transition-colors duration-500 ${isLight ? "text-card" : "text-foreground"}`}
               onClick={toggleCart}
             >
               <span
@@ -207,7 +207,7 @@ export function Header() {
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <nav className={`md:hidden flex flex-col gap-4 text-xl pt-4 `}>
+          <nav className={`md:hidden flex flex-col gap-4 text-lg pt-4 `}>
             <Link
               onClick={() => setIsMenuOpen(false)}
               className={`title pop-up cursor-crosshair opacity-0 text-left transition-colors ${
@@ -227,7 +227,7 @@ export function Header() {
                 About
             </Link>
             <button
-              className={`title pop-up-3 opacity-0 text-left transition-colors cursor-crosshair ${
+              className={`title text-lg pop-up-3 opacity-0 text-left transition-colors cursor-crosshair ${
                 isLight ? "text-card " : "text-foreground "
               }`}
               onClick={() => {
@@ -239,7 +239,7 @@ export function Header() {
               Contact
             </button>
             <button
-              className={`title pop-up-4 opacity-0 text-left transition-colors cursor-crosshair ${
+              className={`title text-lg pop-up-4 opacity-0 text-left transition-colors cursor-crosshair ${
                 isLight ? "text-card " : "text-foreground "
               }`}
               onClick={() => {
