@@ -13,6 +13,7 @@ async function upsertSetting(key: string, pence: number) {
     .upsert({ key, value: String(pence) }, { onConflict: 'key' });
   if (error) throw new Error(error.message);
   revalidatePath('/admin/settings');
+  revalidatePath('/delivery');
 }
 
 export async function updatePrintShippingRate(pence: number) {
@@ -86,5 +87,6 @@ export async function updateCollectionEnabled(enabled: boolean) {
     .upsert({ key: 'collection_enabled', value: String(enabled) }, { onConflict: 'key' });
   if (error) throw new Error(error.message);
   revalidatePath('/admin/settings');
+  revalidatePath('/delivery');
   revalidatePath('/');
 }

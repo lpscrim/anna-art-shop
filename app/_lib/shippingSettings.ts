@@ -74,6 +74,25 @@ export async function getShippingRates(): Promise<ShippingRates> {
   };
 }
 
+/**
+ * UK rates for display on the delivery page. Returns null if either rate can't be read,
+ * so a failed lookup is never shown to customers as free delivery.
+ */
+export async function getUkDisplayRates(): Promise<{ printRate: number; artworkRate: number } | null> {
+  const supabase = createServerSupabase();
+  const { data, error } = await supabase
+    .from('settings')
+    .select('key, value')
+    .in('key', ['print_shipping_rate_pence', 'artwork_shipping_rate_pence']);
+  if (error) return null;
+
+  const map = new Map((data ?? []).map((r) => [r.key, r.value]));
+  const printRate = parseInt(map.get('print_shipping_rate_pence') ?? '', 10);
+  const artworkRate = parseInt(map.get('artwork_shipping_rate_pence') ?? '', 10);
+  if (Number.isNaN(printRate) || Number.isNaN(artworkRate)) return null;
+  return { printRate, artworkRate };
+}
+
 /** Returns the GB shipping rate (used at PI creation time before country is known). */
 export function resolveShippingRate(rates: ShippingRates, itemTypes: string[]): number {
   return resolveRateForCountry(rates, itemTypes, 'GB');
