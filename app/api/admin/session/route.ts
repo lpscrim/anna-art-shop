@@ -132,7 +132,7 @@ export async function POST(request: NextRequest) {
     }
     const state: OtpState = { email, hash: hashCode(email, code), exp: Date.now() + CODE_TTL_MS, attempts: 0 };
     const res = NextResponse.json({ requested: true, email: maskEmail(email) });
-    res.cookies.set(OTP_COOKIE, sign(state), cookieOptions(CODE_TTL_MS));
+    res.cookies.set(OTP_COOKIE, sign('otp', state), cookieOptions(CODE_TTL_MS));
     return res;
   }
 
@@ -142,7 +142,7 @@ export async function POST(request: NextRequest) {
     if (!/^\d{6}$/.test(code)) {
       return NextResponse.json({ error: 'Enter the 6-digit code.' }, { status: 400 });
     }
-    const state = verify<OtpState>(request.cookies.get(OTP_COOKIE)?.value);
+    const state = verify<OtpState>('otp', request.cookies.get(OTP_COOKIE)?.value);
     if (!state || state.exp < Date.now() || state.email.toLowerCase() !== email.toLowerCase()) {
       const res = NextResponse.json({ error: 'Your code has expired. Request a new one.' }, { status: 400 });
       res.cookies.set(OTP_COOKIE, '', { ...cookieOptions(CODE_TTL_MS), maxAge: 0 });
@@ -161,13 +161,13 @@ export async function POST(request: NextRequest) {
       );
       const next: OtpState = { ...state, attempts: state.attempts + 1 };
       // Keep the cookie's lifetime tied to the original expiry, not a fresh 10 min.
-      res.cookies.set(OTP_COOKIE, sign(next), cookieOptions(Math.max(state.exp - Date.now(), 1000)));
+      res.cookies.set(OTP_COOKIE, sign('otp', next), cookieOptions(Math.max(state.exp - Date.now(), 1000)));
       return res;
     }
 
     const res = NextResponse.json({ ok: true });
     res.cookies.set(OTP_COOKIE, '', { ...cookieOptions(CODE_TTL_MS), maxAge: 0 });
-    res.cookies.set(TRUSTED_COOKIE, sign({ email, exp: Date.now() + TRUSTED_TTL_MS }), cookieOptions(TRUSTED_TTL_MS));
+    res.cookies.set(TRUSTED_COOKIE, sign('trusted', { email, exp: Date.now() + TRUSTED_TTL_MS }), cookieOptions(TRUSTED_TTL_MS));
     res.cookies.set('admin_access_token', accessToken, sessionCookie());
     return res;
   }

@@ -30,21 +30,34 @@ function b64url(buf: Buffer | string): string {
   return Buffer.from(buf).toString('base64url');
 }
 
-/** `<base64url(json)>.<base64url(hmac)>`; returns null if tampered or malformed. */
-export function sign(payload: Record<string, unknown>): string {
-  const body = b64url(JSON.stringify(payload));
-  const mac = b64url(createHmac('sha256', signingKey()).update(body).digest());
-  return `${body}.${mac}`;
+/**
+ * What a signed cookie is for. It is part of the signature, so a pending-code cookie
+ * can't be renamed and passed off as a trusted-browser one.
+ */
+type Purpose = 'otp' | 'trusted';
+
+function mac(purpose: Purpose, body: string): Buffer {
+  return createHmac('sha256', signingKey()).update(`${purpose}.${body}`).digest();
 }
 
-export function verify<T = Record<string, unknown>>(token: string | undefined | null): T | null {
+/** `<base64url(json)>.<base64url(hmac)>` */
+export function sign(purpose: Purpose, payload: Record<string, unknown>): string {
+  const body = b64url(JSON.stringify(payload));
+  return `${body}.${b64url(mac(purpose, body))}`;
+}
+
+/** Returns null if tampered, malformed or signed for another purpose. */
+export function verify<T = Record<string, unknown>>(
+  purpose: Purpose,
+  token: string | undefined | null,
+): T | null {
   if (!token || !token.includes('.')) return null;
-  const [body, mac] = token.split('.');
-  if (!body || !mac) return null;
-  const expected = createHmac('sha256', signingKey()).update(body).digest();
+  const [body, signature] = token.split('.');
+  if (!body || !signature) return null;
+  const expected = mac(purpose, body);
   let given: Buffer;
   try {
-    given = Buffer.from(mac, 'base64url');
+    given = Buffer.from(signature, 'base64url');
   } catch {
     return null;
   }
@@ -79,7 +92,7 @@ export type TrustedState = { email: string; exp: number };
 
 /** True when this browser's trusted-device cookie still vouches for `email`. */
 export function isTrusted(cookieValue: string | undefined, email: string): boolean {
-  const state = verify<TrustedState>(cookieValue);
+  const state = verify<TrustedState>('trusted', cookieValue);
   if (!state) return false;
   if (state.exp < Date.now()) return false;
   return state.email.trim().toLowerCase() === email.trim().toLowerCase();
